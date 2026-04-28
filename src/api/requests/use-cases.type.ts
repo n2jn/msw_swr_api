@@ -22,9 +22,11 @@ export type RequestWithUseCaseConfig<
   Alias extends UseCasesAliasesKey,
   PayloadReceived extends object,
   PayloadToSend extends object = any,
+  QueryParams extends object = any 
 > = Request<
   UseCasesConfigValue<Alias>['endpoint'],
   UseCasesConfigValue<Alias>['method'],
   PayloadReceived,
-  PayloadToSend
+  PayloadToSend,
+  QueryParams
 >;

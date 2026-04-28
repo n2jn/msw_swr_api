@@ -3,7 +3,7 @@ import { UseCasesAliases } from '../requests';
 import useRequest from './useRequest';
 
 export const useDummyCall = () => {
-  const { data, trigger: post, isLoading } = useRequest({
+  const { data, trigger: post, isMutating } = useRequest({
     key: UseCasesAliases.POST_AUTH_EMAIL_OTP,
   });
 
@@ -15,7 +15,7 @@ export const useDummyCall = () => {
     });
   }, []);
 
-  if (!isLoading && data)
+  if (!isMutating && data)
     console.log("data", data)
 
   return {};

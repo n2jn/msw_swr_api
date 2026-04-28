@@ -23,7 +23,7 @@ describe('useRequest hook', () => {
         { wrapper }
       );
 
-      expect(result.current.isLoading).toBe(false);
+      expect(result.current.isMutating).toBe(false);
       expect(result.current.data).toBeUndefined();
 
       act(() => {
@@ -40,6 +40,7 @@ describe('useRequest hook', () => {
       }, { timeout: 3000 });
 
       expect(result.current.error).toBeUndefined();
+      expect(result.current.isMutating).toBe(false);
     });
   });
 });

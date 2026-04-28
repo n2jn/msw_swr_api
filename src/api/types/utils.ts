@@ -17,7 +17,7 @@ export type IsEmptyObject<T> = keyof T extends never ? true : false;
  * @description utility type to extract route parameters from a string literal type that represents a route path.
  * It uses template literal types to destructure the string S
  */
-export type ExtractParams<S extends string> =
-  S extends `${infer _Start}/{${infer Param}}${infer Rest}`
-    ? { [K in Param | keyof ExtractParams<Rest>]: string }
+export type ExtractParams<T extends string> = 
+  T extends `${infer _Start}{${infer Param}}${infer Rest}`
+    ? { [K in Param]: string } & ExtractParams<Rest>
     : {};

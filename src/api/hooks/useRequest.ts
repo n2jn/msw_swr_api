@@ -1,5 +1,4 @@
 import { AxiosRequestConfig } from 'axios';
-import { useState } from 'react';
 import useSWRMutation from 'swr/mutation';
 import { api } from '../../../config';
 import { axiosInstance } from '../axios.config';
@@ -10,71 +9,72 @@ interface Props<RequestAlias extends UseCasesAliasesKey> {
   options?: object;
 }
 
+/**
+ * Type-safe hook for making API requests with SWR mutations
+ *
+ * @example
+ * // Basic request
+ * const { data, error, trigger, isMutating } = useRequest({
+ *   key: UseCasesAliases.POST_AUTH_EMAIL_OTP
+ * });
+ * await trigger({ body: { email: 'test@example.com' } });
+ *
+ * @example
+ * // With query parameters (pagination, filters)
+ * await trigger({
+ *   parameters: { page: 1, limit: 10, status: 'active' },
+ *   body: { ... }
+ * });
+ */
 export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
   key,
   options = { throwOnError: false },
 }: Props<RequestAlias>) {
-  const [isLoading, setIsLoading] = useState(false);
-  //const { i18n } = useTranslation();
-
-  // const buildApiEndpoint = (endpoint: string, urlParameters?: object) => {
-  //   const mainUrl = api.url + endpoint;
-
-  //   if (urlParameters && Object.keys(urlParameters).length > 0) {
-  //     return mainUrl + '/' + urlParameters;
-  //   }
-  //   return mainUrl;
-  // };
-
   const fetcher = async (
     _: RequestAlias,
     args: {
       arg: UseCasesType[RequestAlias]['extraArguments'];
     },
   ) => {
-    setIsLoading(true);
     const data = args.arg || { parameters: undefined, body: undefined };
     const { parameters, body } = data;
     const method = UseCasesConfig[key]['method'];
     const endpoint = UseCasesConfig[key]['endpoint'];
 
-    // create endpoint
-    // const mainUrl = buildApiEndpoint(endpoint, parameters);
+    // Interpolate URL parameters
+    let finalEndpoint: string = endpoint;
+    const remainingParams: any = { ...(parameters || {}) };
 
-    // create header for request
+    if (parameters) {
+      Object.keys(parameters).forEach((paramKey) => {
+        const placeholder = `{${paramKey}}`;
+        if (finalEndpoint.includes(placeholder)) {
+          finalEndpoint = finalEndpoint.replace(
+            placeholder,
+            encodeURIComponent(String((parameters as any)[paramKey])),
+          );
+          // Remove from params so it's not sent as query string
+          delete remainingParams[paramKey];
+        }
+      });
+    }
+
     const headers = {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      //Language: i18n.language.slice(0, 2),
     };
 
-    // create config for request
     const config: AxiosRequestConfig = {
-      url: api.url + endpoint,
+      url: api.url + finalEndpoint,
       method: method,
       headers: headers,
-      data: body && JSON.stringify(body),
-      params: parameters,
+      data: body,
+      params: remainingParams, // Only non-URL parameters
+      validateStatus: (status) => status < 400,
     };
 
-    // https://axios-http.com/docs/req_config
     const res = await axiosInstance.request(config);
-    if (res.statusText !== 'OK') {
-      const error = await res.data;
-      throw error;
-    }
-
-    //console.log(res)
-
     return res.data;
-  };
-
-  const onSuccess = () => {
-    setIsLoading(false);
-  };
-
-  const onError = () => {
-    setIsLoading(false);
   };
 
   const { data, error, trigger, isMutating } = useSWRMutation<
@@ -82,16 +82,11 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
     UseCasesType[RequestAlias]['error'], // error
     any, // key
     UseCasesType[RequestAlias]['extraArguments'] // extra arguments for fetcher
-  >(key, fetcher, {
-    ...options,
-    onSuccess,
-    onError,
-  });
+  >(key, fetcher, options);
 
   return {
     data,
     isMutating,
-    isLoading,
     error,
     trigger,
     key
