@@ -13,7 +13,7 @@ describe('Request Cancellation - useRequest hook', () => {
 
     const {result, unmount } = renderHook(() =>
       useRequest({
-        key: UseCasesAliases.GET_USER_PROFILE
+        key: UseCasesAliases.GET_USER_PROFILE,
       })
     );
 

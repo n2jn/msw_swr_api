@@ -1,48 +1,22 @@
 import { AxiosRequestConfig } from 'axios';
 import { useEffect, useRef } from 'react';
-import useSWRMutation from 'swr/mutation';
-import { api } from '../../../config';
+import useSWRMutation, { SWRMutationConfiguration } from 'swr/mutation';
 import { axiosInstance } from '../axios.config';
 import { UseCasesAliasesKey, UseCasesConfig, UseCasesType } from '../requests';
 
 interface Props<RequestAlias extends UseCasesAliasesKey> {
   key: RequestAlias;
-  options?: object;
+  options?: SWRMutationConfiguration<
+    UseCasesType[RequestAlias]['payload'],
+    UseCasesType[RequestAlias]['error'],
+    any,
+    UseCasesType[RequestAlias]['extraArguments']
+  >;
 }
 
-/**
- * Type-safe hook for making API requests with SWR mutations
- *
- * Features:
- * - Automatic request cancellation on unmount
- * - URL parameter interpolation
- * - Query parameter support
- * - Type-safe request/response
- *
- * @example
- * // Basic request
- * const { data, error, trigger, isMutating } = useRequest({
- *   key: UseCasesAliases.POST_AUTH_EMAIL_OTP
- * });
- * await trigger({ body: { email: 'test@example.com' } });
- *
- * @example
- * // With query parameters (pagination, filters)
- * await trigger({
- *   parameters: { page: 1, limit: 10, status: 'active' },
- *   body: { ... }
- * });
- *
- * @example
- * // Manual cancellation
- * const { trigger, reset } = useRequest({ key: UseCasesAliases.GET_POSTS });
- * const promise = trigger({ parameters: { page: 1 } });
- * // Cancel if needed (e.g., user navigated away)
- * reset();
- */
 export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
   key,
-  options = { throwOnError: false },
+  options,
 }: Props<RequestAlias>) {
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -72,7 +46,7 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
       Object.keys(parameters).forEach((paramKey) => {
         const placeholder = `{${paramKey}}`;
         if (finalEndpoint.includes(placeholder)) {
-          finalEndpoint = finalEndpoint.replace(
+          finalEndpoint = finalEndpoint.replaceAll(
             placeholder,
             encodeURIComponent(String((parameters as any)[paramKey])),
           );
@@ -83,7 +57,7 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
     }
 
     const config: AxiosRequestConfig = {
-      url: api.url + finalEndpoint,
+      url: finalEndpoint,
       method: method,
       data: body,
       params: remainingParams,
@@ -95,8 +69,9 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
       const res = await axiosInstance.request(config);
       return res.data;
     } catch (error: any) {
+      // Silently handle cancellation - don't set error state for cancelled requests
       if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-        throw new Error('Request was cancelled');
+        return; // Return undefined, SWR won't update data or error
       }
       throw error;
     }
@@ -122,6 +97,6 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
     isMutating,
     error,
     trigger,
-    reset, // Exposes reset for manual cancellation
+    reset,
   };
 }
