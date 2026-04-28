@@ -1,4 +1,4 @@
-import { GetPostsQueryDto, PostsListOutputDto } from '@/dto/post.dto';
+import { PostsListOutputDto, PostsListQueryDto } from '@/dto/post.dto';
 import { RequestWithUseCaseConfig } from '../use-cases.type';
 
 export const RequestsAliases = {
@@ -17,6 +17,6 @@ export type RequestType = {
     typeof RequestsAliases.GET_POSTS,
     PostsListOutputDto,
     any,
-    GetPostsQueryDto
+    PostsListQueryDto
   >;
 };

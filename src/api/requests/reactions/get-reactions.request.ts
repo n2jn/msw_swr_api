@@ -1,4 +1,4 @@
-import { GetReactionsQueryDto, ReactionsListOutputDto } from '@/dto/reaction.dto';
+import { ReactionQueryDto, ReactionsListOutputDto } from '@/dto/reaction.dto';
 import { RequestWithUseCaseConfig } from '../use-cases.type';
 
 export const RequestsAliases = {
@@ -17,6 +17,6 @@ export type RequestType = {
     typeof RequestsAliases.GET_REACTIONS,
     ReactionsListOutputDto,
     any,
-    GetReactionsQueryDto
+    ReactionQueryDto
   >;
 };

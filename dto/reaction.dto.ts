@@ -1,6 +1,6 @@
 import * as v from 'valibot';
-import { UserBaseSchema } from './user.dto';
 import { PaginationInputSchema, createPaginatedSchema } from './pagination.dto';
+import { UserBaseSchema } from './user.dto';
 
 // Reaction types
 export const ReactionTypeSchema = v.picklist(['like', 'heart', 'laugh', 'wow', 'sad']);
@@ -9,7 +9,7 @@ export type ReactionType = v.InferOutput<typeof ReactionTypeSchema>;
 
 // Add reaction input
 export const AddReactionInputSchema = v.object({
-  reactionType: v.optional(ReactionTypeSchema, 'like'),
+  reactionType: v.optional(ReactionTypeSchema),
 });
 
 export type AddReactionInputDto = v.InferOutput<typeof AddReactionInputSchema>;
@@ -31,7 +31,7 @@ export const GetReactionsQuerySchema = v.object({
   reactionType: v.optional(ReactionTypeSchema), // Filter by reaction type
 });
 
-export type GetReactionsQueryDto = v.InferOutput<typeof GetReactionsQuerySchema>;
+export type ReactionQueryDto = v.InferOutput<typeof GetReactionsQuerySchema>;
 
 // Paginated reactions list
 export const ReactionsListOutputSchema = createPaginatedSchema(ReactionOutputSchema);

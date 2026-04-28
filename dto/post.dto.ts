@@ -41,11 +41,11 @@ export const GetPostsQuerySchema = v.object({
   ...PaginationInputSchema.entries,
   authorId: v.optional(v.string()),
   tag: v.optional(v.string()),
-  sortBy: v.optional(v.picklist(['createdAt', 'likesCount']), 'createdAt'),
-  order: v.optional(v.picklist(['asc', 'desc']), 'desc'),
+  sortBy: v.optional(v.picklist(['createdAt', 'likesCount'])),
+  order: v.optional(v.picklist(['asc', 'desc'])),
 });
 
-export type GetPostsQueryDto = v.InferOutput<typeof GetPostsQuerySchema>;
+export type PostsListQueryDto = v.InferOutput<typeof GetPostsQuerySchema>;
 
 // Paginated posts response
 export const PostsListOutputSchema = createPaginatedSchema(PostOutputSchema);
