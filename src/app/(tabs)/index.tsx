@@ -38,22 +38,22 @@ function Index() {
     return <View style={{ backgroundColor: 'white', flex: 1 }}>
         <CallInfo
             onPress={() => postEmail.trigger({ body: { email: 'nico@test.com' } })}
-            callKey={postEmail.key}
+            callKey={UseCasesAliases.POST_AUTH_EMAIL_OTP}
             data={postEmail.data}
         />
         <CallInfo
             onPress={() => postEmailCode.trigger({ body: { email: 'nico@test.com', code: '123456' } })}
-            callKey={postEmailCode.key}
+            callKey={UseCasesAliases.POST_AUTH_EMAIL_OTP_CODE}
             data={postEmailCode.data}
         />
         <CallInfo
             onPress={() => postSms.trigger({ body: { phoneNumber: '0644255526' } })}
-            callKey={postSms.key}
+            callKey={UseCasesAliases.POST_AUTH_SMS_OTP}
             data={postSms.data}
         />
         <CallInfo
             onPress={() => postSmsCode.trigger({ body: { phoneNumber: '0644255526', code: '123456' } })}
-            callKey={postSmsCode.key}
+            callKey={UseCasesAliases.POST_AUTH_SMS_OTP_CODE}
             data={postSmsCode.data}
         />
     </View>

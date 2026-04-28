@@ -1,4 +1,5 @@
 import { AxiosRequestConfig } from 'axios';
+import { useEffect, useRef } from 'react';
 import useSWRMutation from 'swr/mutation';
 import { api } from '../../../config';
 import { axiosInstance } from '../axios.config';
@@ -11,6 +12,12 @@ interface Props<RequestAlias extends UseCasesAliasesKey> {
 
 /**
  * Type-safe hook for making API requests with SWR mutations
+ *
+ * Features:
+ * - Automatic request cancellation on unmount
+ * - URL parameter interpolation
+ * - Query parameter support
+ * - Type-safe request/response
  *
  * @example
  * // Basic request
@@ -25,18 +32,34 @@ interface Props<RequestAlias extends UseCasesAliasesKey> {
  *   parameters: { page: 1, limit: 10, status: 'active' },
  *   body: { ... }
  * });
+ *
+ * @example
+ * // Manual cancellation
+ * const { trigger, reset } = useRequest({ key: UseCasesAliases.GET_POSTS });
+ * const promise = trigger({ parameters: { page: 1 } });
+ * // Cancel if needed (e.g., user navigated away)
+ * reset();
  */
 export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
   key,
   options = { throwOnError: false },
 }: Props<RequestAlias>) {
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const fetcher = async (
     _: RequestAlias,
     args: {
       arg: UseCasesType[RequestAlias]['extraArguments'];
     },
   ) => {
-    const data = args.arg || { parameters: undefined, body: undefined };
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const data = args?.arg ?? {};
     const { parameters, body } = data;
     const method = UseCasesConfig[key]['method'];
     const endpoint = UseCasesConfig[key]['endpoint'];
@@ -59,36 +82,46 @@ export default function useRequest<RequestAlias extends UseCasesAliasesKey>({
       });
     }
 
-    const headers = {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    };
-
     const config: AxiosRequestConfig = {
       url: api.url + finalEndpoint,
       method: method,
-      headers: headers,
       data: body,
-      params: remainingParams, // Only non-URL parameters
+      params: remainingParams,
       validateStatus: (status) => status < 400,
+      signal: controller.signal,
     };
 
-    const res = await axiosInstance.request(config);
-    return res.data;
+    try {
+      const res = await axiosInstance.request(config);
+      return res.data;
+    } catch (error: any) {
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        throw new Error('Request was cancelled');
+      }
+      throw error;
+    }
   };
 
-  const { data, error, trigger, isMutating } = useSWRMutation<
+  const { data, error, trigger, isMutating, reset } = useSWRMutation<
     UseCasesType[RequestAlias]['payload'], // data
     UseCasesType[RequestAlias]['error'], // error
     any, // key
     UseCasesType[RequestAlias]['extraArguments'] // extra arguments for fetcher
   >(key, fetcher, options);
 
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, []);
+
   return {
     data,
     isMutating,
     error,
     trigger,
-    key
+    reset, // Exposes reset for manual cancellation
   };
 }

@@ -25,6 +25,7 @@ type MergeParams<
  * - `EndpointParameters`: URL path parameters extracted from endpoint (e.g., {postId})
  * - `QueryParams`: Query string parameters (e.g., page, limit, filters)
  * - `PayloadToSend`: Request body for POST/PUT requests
+ * - `headers`: Optional custom headers for this specific request
  *
  * The `Optional` utility makes 'parameters' and 'body' optional based on whether they're needed.
  */
