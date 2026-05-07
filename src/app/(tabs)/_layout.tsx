@@ -8,6 +8,8 @@ export default function RootLayout() {
           headerShown: false,
         }}>
           <Stack.Screen name="index"/>
+          <Stack.Screen name="feed"/>
+          <Stack.Screen name="post"/>
         </Stack>
     </SafeAreaProvider>
   );
