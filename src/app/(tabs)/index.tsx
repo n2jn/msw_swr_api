@@ -1,5 +1,7 @@
+import { ScreensListScreen } from "@/src/screens/screens-list"
+
 const Index = () => {
-    return <></>
+    return <ScreensListScreen />
 }
 
 
